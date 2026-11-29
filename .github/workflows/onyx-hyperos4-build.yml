@@ -1,0 +1,73 @@
+name: "Onyx HyperOS 4 GKI (BakaSU + NTSync | SUSFS & Non-SUSFS)"
+
+permissions:
+  contents: write
+  actions: write
+
+on:
+  workflow_dispatch:
+    inputs:
+      sublevel:
+        description: "Kernel sublevel ('X' for latest android15-6.6-lts, or '143' for 2026-10)"
+        required: true
+        default: "X"
+        type: string
+      os_patch_level:
+        description: "OS patch level ('lts' when sublevel=X, or '2026-10' when sublevel=143)"
+        required: true
+        default: "lts"
+        type: string
+      brand_name:
+        description: "Custom kernel brand suffix"
+        required: false
+        default: "OnyxHOS4"
+        type: string
+      bakasu_commit:
+        description: "BakaSU commit SHA (default: latest main tip 6a9851e0 / 35292+, kosongkan untuk selalu ambil terbaru)"
+        required: false
+        default: "6a9851e06ef5173af3f9b4c22231817bec5bb828"
+        type: string
+
+jobs:
+  # 1. Build BakaSU Manager terbaru (35292+, termasuk versi spoofed APK)
+  build-bakasu-manager:
+    uses: ./.github/workflows/managers.yml
+    with:
+      manager_flavor: BakaSU
+      bakasu_commit: ${{ inputs.bakasu_commit }}
+
+  # 2. Versi 1: Pure GKI android15-6.6 Upstream + BakaSU (35292+) + SUSFS + NTSync
+  #    - keep_kmi: true -> 100% KMI-safe untuk vendor_dlkm HyperOS 4 Global & CN
+  #    - Tanpa Perf/BBG/DS tweak -> idle drain tetap seperti stock
+  build-onyx-susfs:
+    uses: ./.github/workflows/build.yml
+    with:
+      version: "android15-6.6"
+      android_version: "android15"
+      kernel_version: "6.6"
+      sublevel: ${{ inputs.sublevel }}
+      os_patch_level: ${{ inputs.os_patch_level }}
+      variant: "BakaSU-SUSFS-NTSync"
+      feature_set: "SUSFS+NTSync"
+      root_flavor: "bakasu"
+      root_commit: ${{ inputs.bakasu_commit }}
+      brand_name: ${{ inputs.brand_name }}
+      keep_kmi: true
+      page_size: "4k"
+
+  # 3. Versi 2: Pure GKI android15-6.6 Upstream + BakaSU (35292+) + NTSync (Tanpa SUSFS)
+  build-onyx-nosusfs:
+    uses: ./.github/workflows/build.yml
+    with:
+      version: "android15-6.6"
+      android_version: "android15"
+      kernel_version: "6.6"
+      sublevel: ${{ inputs.sublevel }}
+      os_patch_level: ${{ inputs.os_patch_level }}
+      variant: "BakaSU-NoSUSFS-NTSync"
+      feature_set: "NTSync"
+      root_flavor: "bakasu"
+      root_commit: ${{ inputs.bakasu_commit }}
+      brand_name: ${{ inputs.brand_name }}
+      keep_kmi: true
+      page_size: "4k"
