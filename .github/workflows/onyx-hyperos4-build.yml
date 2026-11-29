@@ -33,7 +33,7 @@ jobs:
   build-bakasu-manager:
     uses: ./.github/workflows/managers.yml
     with:
-      manager_flavor: BakaSU
+      root_flavor: BakaSU
       bakasu_commit: ${{ inputs.bakasu_commit }}
 
   # 2. Versi 1: Pure GKI android15-6.6 Upstream + BakaSU (35292+) + SUSFS + NTSync
