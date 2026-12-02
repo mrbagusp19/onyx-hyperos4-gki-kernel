@@ -48,7 +48,7 @@ jobs:
       sublevel: ${{ inputs.sublevel }}
       os_patch_level: ${{ inputs.os_patch_level }}
       variant: "BakaSU-SUSFS-NTSync"
-      feature_set: "SUSFS+BBG+NET+NTSync+NoMount+DS+Perf+Ptrace+Unicode"
+      feature_set: "SUSFS+BBG+NET+NTSync+DS+Perf+Ptrace+Unicode"
       root_flavor: "bakasu"
       root_commit: ${{ inputs.bakasu_commit }}
       brand_name: ${{ inputs.brand_name }}
@@ -65,7 +65,7 @@ jobs:
       sublevel: ${{ inputs.sublevel }}
       os_patch_level: ${{ inputs.os_patch_level }}
       variant: "BakaSU-NoSUSFS-NTSync"
-      feature_set: "BBG+NET+NTSync+NoMount+DS+Perf"
+      feature_set: "BBG+NET+NTSync+DS+Perf"
       root_flavor: "bakasu"
       root_commit: ${{ inputs.bakasu_commit }}
       brand_name: ${{ inputs.brand_name }}
